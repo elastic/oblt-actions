@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import * as core from "@actions/core";
-import simpleGit from "simple-git";
+import { simpleGit } from "simple-git";
 
 const ENQUEUE_PUSH_RETRY_DELAY_MS = 1000;
 const LOCK_POLL_DELAY_MS = 5000;
