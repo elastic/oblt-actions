@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
-import simpleGit from "simple-git";
+import { simpleGit } from "simple-git";
 import { enqueue, dequeue } from "./utils.js";
 
 // Helper to create a bare git repo for shared state

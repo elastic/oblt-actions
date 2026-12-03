@@ -11,11 +11,11 @@ jest.unstable_mockModule("@actions/core", () => ({
 }));
 
 jest.unstable_mockModule("simple-git", () => ({
-  default: jest.fn(),
+  simpleGit: jest.fn(),
 }));
 
 const core = await import("@actions/core");
-const { default: simpleGit } = await import("simple-git");
+const { simpleGit } = await import("simple-git");
 const { setUpRepo, syncBranch, enqueue, dequeue } = await import("./utils.js");
 
 function createGitMock() {
