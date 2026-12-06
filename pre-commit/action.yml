@@ -35,8 +35,8 @@ runs:
     - name: Restore pre-commit cache
       uses: actions/cache/restore@v6
       with:
-        path: &pre-commit-cache-path ~/.cache/pre-commit
-        key: &pre-commit-cache-key pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
+        path: ~/.cache/pre-commit
+        key: pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
     - name: Run pre-commit on PRs
       if: ${{ github.event.pull_request }}
@@ -55,5 +55,5 @@ runs:
       if: github.event_name == 'push'
       uses: actions/cache/save@v6
       with:
-        path: *pre-commit-cache-path
-        key: *pre-commit-cache-key
+        path: ~/.cache/pre-commit
+        key: pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
