@@ -22,12 +22,38 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
 
-    - name: Run pre-commit on PRs
-      uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
-      if: ${{ github.event.pull_request }}
+    - name: Install pre-commit
+      shell: bash
+      run: python -m pip install pre-commit
+
+    # pre-commit/action saves this cache on every run, PR or push, with no
+    # restore-keys fallback. The key is branch/PR-agnostic, so every open PR
+    # ended up writing its own near-duplicate copy instead of reusing one
+    # shared cache. Restoring unconditionally keeps PRs able to read it, while
+    # saving only runs on push, so PRs stop duplicating it.
+    # https://github.com/elastic/oblt-actions/issues/1222
+    - name: Restore pre-commit cache
+      uses: actions/cache/restore@v6
       with:
-        extra_args: --from-ref ${{ github.event.pull_request.base.sha }} --to-ref ${{ github.event.pull_request.head.sha }}
+        path: &pre-commit-cache-path ~/.cache/pre-commit
+        key: &pre-commit-cache-key pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
+
+    - name: Run pre-commit on PRs
+      if: ${{ github.event.pull_request }}
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: pre-commit run --show-diff-on-failure --color=always --from-ref "$BASE_SHA" --to-ref "$HEAD_SHA"
 
     - name: Run pre-commit on branches
-      uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
       if: ${{ ! github.event.pull_request }}
+      shell: bash
+      run: pre-commit run --show-diff-on-failure --color=always --all-files
+
+    - name: Save pre-commit cache
+      if: github.event_name == 'push'
+      uses: actions/cache/save@v6
+      with:
+        path: *pre-commit-cache-path
+        key: *pre-commit-cache-key
