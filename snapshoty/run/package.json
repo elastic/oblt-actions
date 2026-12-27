@@ -22,7 +22,7 @@
     "@actions/exec": "^3.0.0"
   },
   "devDependencies": {
-    "@vercel/ncc": "^0.45.0",
+    "@vercel/ncc": "^0.45.1",
     "eslint": "^10.15.0",
     "jest": "^30.5.2"
   }
